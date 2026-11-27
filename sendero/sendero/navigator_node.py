@@ -288,9 +288,18 @@ class SenderoNavigator(Node):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def _log(self, level, message):
-        """Logger used by the manager."""
-        getattr(self.get_logger(), {'warn': 'warn', 'error': 'error'}.get(
-            level, 'info'))(message)
+        """Logger used by the manager.
+
+        One call per severity: rclpy remembers the severity of every logging call
+        site and raises ValueError if the same line logs at another one.
+        """
+        logger = self.get_logger()
+        if level == 'error':
+            logger.error(message)
+        elif level == 'warn':
+            logger.warning(message)
+        else:
+            logger.info(message)
 
     def _warn_throttled(self, key, message, period=5.0):
         """Warn at most once per `period` seconds of wall time per key."""
