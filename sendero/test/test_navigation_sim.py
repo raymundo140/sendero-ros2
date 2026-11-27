@@ -283,3 +283,15 @@ def test_start_next_to_a_wall_goal_behind_and_trivial_goal():
     p = sim.pose
     _done(sim.navigate((p[0] + 0.05, p[1], p[2]), timeout=5))   # within tolerance
     _done(sim.navigate((0.7, 1.2, 0.0), timeout=60))  # behind the robot
+
+
+def test_final_turn_blocked_at_the_goal_does_not_hang():
+    """A long forklift footprint next to a wall cannot spin to the goal heading:
+    the goal succeeds where the robot stands (yaw error reported) instead of
+    waiting for ever."""
+    cfg = NavigationConfig(footprint=FORKLIFT, goal_turn_blocked_s=2.0)
+    sim = Sim(warehouse(), (2.0, 0.3, 0.0), cfg=cfg)
+    snap = sim.navigate((2.0, 0.3, -math.pi / 2), timeout=40)
+    _done(snap)
+    assert 'final turn blocked' in snap['message']
+    assert sim.min_clearance > 0.0

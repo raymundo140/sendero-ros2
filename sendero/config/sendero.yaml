@@ -294,6 +294,11 @@
     # A predicted collision (BLOCKED) is waited out this long while
     # replanning around it, then a recovery starts.
     blocked_wait_s: 2.0
+    # At the goal position, the final turn to the goal heading predicted to
+    # collide for this long (e.g. a footprint that cannot spin next to an
+    # obstacle): the goal SUCCEEDS where the robot stands, with its yaw error
+    # in the result event, instead of waiting for ever (0 = keep waiting).
+    goal_turn_blocked_s: 3.0
     # Where the robot was blocked is avoided by the planner for this long, so
     # a passage it could not get through is not chosen again (0 = off).
     blocked_memory_s: 20.0

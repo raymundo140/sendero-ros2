@@ -139,6 +139,7 @@ class _NavState:
         self.recovery = recovery
         self.behavior = None
         self.blocked_since = None
+        self.turn_blocked_since = None      # at the goal, the final turn blocked since
         self.lost_since = None
         self.checkpoint = None
         self.last_pose = None
@@ -732,6 +733,21 @@ class NavigationManager:
             nav.phase = PLANNING
             nav.reason = 'off_path'
             return ZERO
+        if out.state == BLOCKED and self.follower.xy_reached \
+                and cfg.goal_turn_blocked_s > 0.0:
+            # At the goal, only the final turn is blocked: replanning or a recovery
+            # cannot help (the path is already done), so do not wait for ever.
+            if nav.turn_blocked_since is None:
+                nav.turn_blocked_since = now
+            if now - nav.turn_blocked_since >= cfg.goal_turn_blocked_s:
+                yaw_err = abs(normalize_angle(nav.goal[2] - pose[2]))
+                self._finish(task, SUCCEEDED, NONE, 'goal reached; final turn blocked', now,
+                             {'distance_error': round(out.distance_to_goal, 4),
+                              'yaw_error_deg': round(math.degrees(yaw_err), 1)})
+                return ZERO
+            task.state = 'ROTATING_TO_GOAL'
+            return ZERO
+        nav.turn_blocked_since = None
         if out.state == BLOCKED:
             if nav.blocked_since is None:
                 nav.blocked_since = now

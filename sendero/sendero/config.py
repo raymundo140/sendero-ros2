@@ -147,6 +147,7 @@ class NavigationConfig:
     progress_min_distance: float = 0.10
     progress_min_rotation: float = 0.35
     blocked_wait_s: float = 2.0
+    goal_turn_blocked_s: float = 3.0
     blocked_memory_s: float = 20.0
     max_goal_time_s: float = 0.0
     recovery_behaviors: list = field(
